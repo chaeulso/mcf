@@ -31,6 +31,11 @@ export const config = {
     reconnectDelayMs: num('RECONNECT_DELAY_MS', 5000),
     switchServer: process.env.MC_SWITCH_SERVER || 'survivalsf',
     switchDelayMs: num('MC_SWITCH_DELAY_MS', 8000),
+    visual: {
+      enabled: (process.env.VISUAL_ENABLED || 'true') !== 'false',
+      port: num('VISUAL_PORT', 8787),
+      tunnel: (process.env.VISUAL_TUNNEL || 'true') !== 'false',
+    },
   },
   logLevel: process.env.LOG_LEVEL || 'info',
 };

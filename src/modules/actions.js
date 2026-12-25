@@ -106,6 +106,40 @@ export default {
       },
     });
 
+    const lookVertical = async (src, degrees, sign) => {
+      if (!bot.entity) return src.reply('Bot belum siap.');
+      const deg = Number.isFinite(degrees) ? Math.min(90, Math.max(1, Math.abs(degrees))) : 60;
+      const pitch = sign * (deg * Math.PI) / 180; // di mineflayer, pitch positif = ke atas
+      try {
+        await bot.look(bot.entity.yaw, pitch, true);
+        src.reply(`Kamera diarahkan ke ${sign > 0 ? 'atas' : 'bawah'} (${deg}°).`);
+      } catch (err) {
+        src.reply(`Gagal mengarahkan kamera: ${err.message}`);
+      }
+    };
+
+    commands.register('lookup', {
+      description: 'Arahkan kamera ke atas',
+      usage: '[derajat]',
+      handler: (src, [deg]) => lookVertical(src, Number(deg) || 60, 1),
+    });
+
+    commands.register('lookdown', {
+      description: 'Arahkan kamera ke bawah',
+      usage: '[derajat]',
+      handler: (src, [deg]) => lookVertical(src, Number(deg) || 60, -1),
+    });
+
+    commands.register('atas', {
+      description: 'Alias dari /lookup',
+      handler: (src, args) => commands.commands.get('lookup').handler(src, args),
+    });
+
+    commands.register('bawah', {
+      description: 'Alias dari /lookdown',
+      handler: (src, args) => commands.commands.get('lookdown').handler(src, args),
+    });
+
     // alias typo-friendly
     commands.register('ibteract', {
       description: 'Alias dari /interact',

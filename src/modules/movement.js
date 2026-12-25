@@ -58,6 +58,40 @@ export default {
       },
     });
 
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    commands.register('maju', {
+      description: 'Maju satu block (auto jump kalau terhalang)',
+      handler: async (src) => {
+        if (!bot.entity) return src.reply('Bot belum siap.');
+        const yaw = bot.entity.yaw;
+        const start = bot.entity.position.clone();
+        bot.setControlState('forward', true);
+        const deadline = Date.now() + 1600;
+        try {
+          while (Date.now() < deadline) {
+            const p = bot.entity.position;
+            const dist = Math.hypot(p.x - start.x, p.z - start.z);
+            if (dist >= 0.95) break;
+            if (bot.entity.isCollidedHorizontally) bot.setControlState('jump', true);
+            else bot.setControlState('jump', false);
+            await sleep(50);
+          }
+        } finally {
+          bot.setControlState('forward', false);
+          bot.setControlState('jump', false);
+        }
+        const p = bot.entity.position;
+        const dist = Math.hypot(p.x - start.x, p.z - start.z);
+        src.reply(dist >= 0.8 ? 'Maju 1 block.' : 'Sudah mencoba maju (terhalang?).');
+      },
+    });
+
+    commands.register('fwd', {
+      description: 'Alias dari /maju',
+      handler: (src) => commands.commands.get('maju').handler(src),
+    });
+
     commands.register('stop', {
       description: 'Stop current movement',
       handler: (src) => {
